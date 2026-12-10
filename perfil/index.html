@@ -27,5 +27,15 @@ $("cpfForm").onsubmit=async e=>{e.preventDefault();if(busy||!account||!$("cpfOnc
 $("contactForm").onsubmit=e=>{e.preventDefault();const p_phone=$("phone").value;task(async()=>{await rpc("mg_profile_contact",{p_phone});await refresh();msg("Contato atualizado.");});};
 $("emailForm").onsubmit=e=>{e.preventDefault();const email=$("newEmail").value.trim(),password=$("emailPassword").value;if(email.toLowerCase()===account?.email?.toLowerCase()){msg("Informe um e-mail diferente do atual.",true);return;}task(async()=>{const uid=await reauth(password);const {data,error}=await db.auth.updateUser({email},{emailRedirectTo:"https://mg-commerce.pages.dev/perfil/"});if(error||data.user?.id!==uid)throw Error("Não foi possível solicitar a alteração. Confira o novo e-mail.");await refresh();msg("Solicitação registrada. Confira as mensagens de confirmação nos endereços de e-mail.");});};
 $("passwordForm").onsubmit=e=>{e.preventDefault();const password=$("newPassword").value,current=$("currentPassword").value;if(password.length<8||password!==$("confirmPassword").value||password===current){msg("Informe uma nova senha diferente da atual, com pelo menos 8 caracteres, e confirme corretamente.",true);return;}task(async()=>{const uid=await reauth(current);const {data,error}=await db.auth.updateUser({password,current_password:current});if(error||data.user?.id!==uid)throw Error("Não foi possível alterar a senha. Confira os requisitos de segurança.");await refresh();msg("Senha alterada com sucesso.");});};
-db.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT"){window.mgCancelConfirmation?.();seq++;activeTab="identity";hideProfile();sessionView("guest");}else if(!busy&&["SIGNED_IN","USER_UPDATED","PASSWORD_RECOVERY"].includes(event))setTimeout(()=>{if(!busy)refresh();},0);});refresh();
+// SIGNED_IN is also emitted when a tab regains focus; do not reset the same account.
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){window.mgCancelConfirmation?.();seq++;activeTab="identity";hideProfile();sessionView("guest");return;}
+ const uid=session?.user?.id;
+ if(event==="SIGNED_IN"&&uid&&account?.id===uid)return;
+ if(event==="TOKEN_REFRESHED"&&uid&&account?.id===uid)return;
+ if(!["SIGNED_IN","USER_UPDATED","PASSWORD_RECOVERY","TOKEN_REFRESHED"].includes(event))return;
+ if(uid&&account&&account.id!==uid){window.mgCancelConfirmation?.();seq++;activeTab="identity";hideProfile();setTimeout(refresh,0);return;}
+ if(busy)return;
+ setTimeout(()=>{if(busy)return;if((event==="SIGNED_IN"||event==="TOKEN_REFRESHED")&&uid&&account?.id===uid)return;refresh();},0);
+});refresh();
 </script></body></html>
