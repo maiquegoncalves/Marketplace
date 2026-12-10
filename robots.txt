@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /mercado-livre/?painel=1
+Sitemap: https://mg-commerce.pages.dev/sitemap.xml
