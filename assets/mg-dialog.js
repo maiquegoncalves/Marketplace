@@ -1,0 +1,17 @@
+/* MG Commerce: accessible, asynchronous in-site confirmation */
+(function(){
+const style=document.createElement("style");
+style.textContent=`.mg-confirm{border:1px solid #dce4eb;border-radius:16px;padding:0;width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;color:#12253b;background:#fff;box-shadow:0 20px 70px #12253b40;font:14px Arial,Helvetica,sans-serif}.mg-confirm::backdrop{background:#10233780}.mg-dialog-inner{padding:25px}.mg-dialog-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}.mg-dialog-icon{display:grid;place-items:center;background:#e8f3f7;color:#176a87;border-radius:12px;width:46px;height:46px;flex-shrink:0}.mg-dialog-icon svg{width:25px;height:25px}.mg-dialog-top h2{font-size:20px;line-height:1.25;margin:0;color:#12253b}.mg-dialog-copy{color:#526375;line-height:1.6;margin:0 0 22px;overflow-wrap:anywhere;white-space:pre-line}.mg-dialog-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}.mg-dialog-actions button{font:600 14px Arial,sans-serif;padding:11px 16px;border-radius:8px;min-height:42px;cursor:pointer}.mg-dialog-cancel{border:1px solid #dce4eb;background:#fff;color:#354d60}.mg-dialog-ok{border:1px solid #176a87;background:#176a87;color:#fff}.mg-confirm[data-danger=true] .mg-dialog-ok{background:#b42e32;border-color:#b42e32}.mg-confirm[data-danger=true] .mg-dialog-icon{background:#fff0ed;color:#b42e32}.mg-dialog-actions button:focus-visible{outline:2px solid #176a87;outline-offset:3px}@media(max-width:480px){.mg-dialog-inner{padding:20px}.mg-dialog-actions button{flex:1}}`;
+document.head.appendChild(style);
+let active=null;
+window.mgConfirm=function(options){
+if(active||typeof HTMLDialogElement==="undefined"||typeof HTMLDialogElement.prototype.showModal!=="function")return Promise.resolve(false);
+return new Promise(resolve=>{
+const dialog=document.createElement("dialog");dialog.className="mg-confirm";dialog.dataset.danger=String(!!options.danger);dialog.setAttribute("aria-labelledby","mg-confirm-title");dialog.setAttribute("aria-describedby","mg-confirm-copy");
+dialog.innerHTML='<div class="mg-dialog-inner"><div class="mg-dialog-top"><span class="mg-dialog-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4v5c0 5-8 9-8 9s-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg></span><h2 id="mg-confirm-title"></h2></div><p class="mg-dialog-copy" id="mg-confirm-copy"></p><div class="mg-dialog-actions"><button type="button" class="mg-dialog-cancel">Cancelar</button><button type="button" class="mg-dialog-ok"></button></div></div>';
+dialog.querySelector("h2").textContent=options.title||"Confirmar ação";dialog.querySelector("p").textContent=options.message||"";const cancel=dialog.querySelector(".mg-dialog-cancel"),ok=dialog.querySelector(".mg-dialog-ok");ok.textContent=options.confirmLabel||"Confirmar";const previous=document.activeElement;let finished=false;
+function finish(value){if(finished)return;finished=true;active=null;if(dialog.open)dialog.close();dialog.remove();if(previous?.isConnected)previous.focus({preventScroll:true});resolve(value);}
+active=()=>finish(false);cancel.onclick=()=>finish(false);ok.onclick=()=>finish(true);dialog.addEventListener("cancel",e=>{e.preventDefault();finish(false);});dialog.addEventListener("close",()=>finish(false));document.body.appendChild(dialog);try{dialog.showModal();cancel.focus();}catch{finish(false);}
+});
+};window.mgCancelConfirmation=()=>{if(active)active();};
+})();
