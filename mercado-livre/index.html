@@ -233,7 +233,7 @@ function renderRecommendationsDemo(){
  for(const x of rows){
  const featured=highlights.includes(x);const article=el("article","mg-rec-card"+(featured?" mg-rec-lead":"")),media=el("div","mg-rec-media"),info=el("div","mg-rec-info");if(highlights.length&&x===rows[highlights.length])root.append(el("h3","mg-rec-more-heading","Você também pode gostar"));
  const fallback=()=>{const old=media.querySelector(".mg-rec-photo");if(old)old.remove();const msg=el("div","mg-rec-photo mg-rec-no-photo","Foto indisponível");media.prepend(msg);};
- if(typeof x.image_url==="string"&&/^https:\/\/http2\.mlstatic\.com\/D_[A-Za-z0-9_-]+\.(webp|jpg|jpeg|png)$/.test(x.image_url)){const photo=el("a","mg-rec-photo");photo.href=x.affiliate_url;photo.target="_blank";photo.rel="sponsored noopener noreferrer";const img=el("img");img.src=x.image_url;img.alt=x.title;img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.onerror=fallback;photo.append(img);media.append(photo);}else fallback();
+ if(typeof x.image_url==="string"&&/^https:\/\/http2\.mlstatic\.com\/D_[A-Za-z0-9_-]+\.(webp|jpg|jpeg|png)$/.test(x.image_url)){const photo=el("a","mg-rec-photo");if(x.link_type==="list")photo.setAttribute("aria-label","Ver "+x.title+" na lista de recomendações");photo.href=x.affiliate_url;photo.target="_blank";photo.rel="sponsored noopener noreferrer";const img=el("img");img.src=x.image_url;img.alt=x.title;img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.onerror=fallback;photo.append(img);media.append(photo);}else fallback();
  const fav=el("button","favorite-button");fav.type="button";fav.dataset.favorite=recId(x);fav.innerHTML=heartIcon;fav.setAttribute("aria-label","Adicionar aos favoritos");media.append(fav);
  const original=recPrice(x.original_price),standard=recPrice(x.standard_price),pix=recPrice(x.pix_price),display=recPrice(x.displayed_price),best=recBest(x);
  const stamp=typeof x.imported_at==="string"?new Date(x.imported_at):null;
@@ -253,12 +253,12 @@ function renderRecommendationsDemo(){
  else if(off>0)primary.append(el("span","mg-rec-discount-reference",off+"% OFF"+(pix!==null?" no Pix":"")));
  else if(pix!==null)primary.append(el("span","mg-rec-discount-reference","no Pix"));
  priceBox.append(primary);
- if(pix!==null&&standard!==null&&standard!==pix){const normal=el("span","mg-rec-standard");normal.append(el("span",null,"ou "+money(standard)));if(typeof x.installments_label==="string"&&x.installments_label)normal.append(el("span","mg-rec-installments"," em "+x.installments_label.slice(0,100)));priceBox.append(normal);}
+ if(pix!==null&&standard!==null&&standard!==pix){const normal=el("span","mg-rec-standard");normal.append(el("span",null,"ou "+money(standard)));if(typeof x.installments_label==="string"&&x.installments_label)normal.append(el("span","mg-rec-installments"," em "+x.installments_label.slice(0,100)));priceBox.append(normal);}else if(typeof x.installments_label==="string"&&x.installments_label)priceBox.append(el("span","mg-rec-standard mg-rec-installments",x.installments_label.slice(0,100)));
  priceBox.append(el("small","mg-rec-price-date",(stampLabel?"Importado em "+stampLabel+" · ":"")+"confirme o preço atual."));
  }else priceBox.append(el("small","mg-rec-price-date","Consulte o preço no anúncio."));
  info.append(priceBox);
  if(x.free_shipping===true){const shipping=el("div","mg-rec-shipping-wrap");shipping.append(el("span","mg-rec-shipping","Frete grátis"));shipping.append(el("small","mg-rec-shipping-terms",typeof x.shipping_label==="string"&&/primeira compra/i.test(x.shipping_label)?"Na primeira compra · confira condições":"Confira condições no anúncio"));info.append(shipping);}
- const link=el("a","btn mg-rec-buy","Ir para produto");link.href=x.affiliate_url;link.target="_blank";link.rel="sponsored noopener noreferrer";info.append(link);
+ const link=el("a","btn mg-rec-buy",x.link_type==="list"?"Ver na lista do Mercado Livre":"Ir para produto");if(x.link_type==="list")info.append(el("small","mg-rec-price-date","Abre a lista de recomendações. Link individual pendente."));link.href=x.affiliate_url;link.target="_blank";link.rel="sponsored noopener noreferrer";info.append(link);
  article.append(media,info);root.append(article);
  }
  if(!rows.length)root.append(el("div","mg-rec-empty","Nenhuma recomendação encontrada."));
