@@ -285,12 +285,13 @@ function renderRecommendationsDemo(){
  if(!rows.length)root.append(el("div","mg-rec-empty","Nenhuma recomendação encontrada."));
  paintFavorites();
 }
+function validRecLink(v){if(typeof v!=="string"||v.length>4000)return false;if(/^https:\/\/meli\.la\/[A-Za-z0-9_-]+$/.test(v))return true;try{const u=new URL(v);return u.origin==="https://www.mercadolivre.com.br"&&!u.username&&!u.password&&u.pathname==="/social/maiquegoncalves"&&!u.hash&&[...u.searchParams.keys()].length===4&&u.searchParams.get("matt_word")==="mgcommerce"&&u.searchParams.get("matt_tool")==="38912120"&&u.searchParams.get("forceInApp")==="true"&&/^[A-Za-z0-9+/]+={0,2}$/.test(u.searchParams.get("ref")||"");}catch{return false;}}
 let recRefreshBusy=false,recLastSuccess=0;
 async function loadRecommendationsDemo(){
  if(recRefreshBusy)return;recRefreshBusy=true;
  const root=$("mgRecGrid");
  try{const r=await fetch("https://srcxhfbkodxfgiejacwo.supabase.co/functions/v1/mg-recommendations-catalog-preview",{cache:"no-store",signal:AbortSignal.timeout(15000)});const d=await r.json();if(!r.ok||!Array.isArray(d.items))throw Error("Dados indisponíveis");
- recommendationRows=d.items.filter(x=>/^MLB[0-9]{5,20}$/.test(x.item_id)&&/^https:\/\/meli\.la\/[A-Za-z0-9_-]+$/.test(x.affiliate_url)&&typeof x.title==="string");
+ recommendationRows=d.items.filter(x=>/^MLB[0-9]{5,20}$/.test(x.item_id)&&validRecLink(x.affiliate_url)&&typeof x.title==="string");
  recLastSuccess=Date.now();recommendationState="ready";renderRecommendationsDemo();}catch{recommendationState="error";recommendationRows=[];root.textContent="Use o botão Ver lista completa."; $("mgRecCount").textContent="Lista temporariamente indisponível";}finally{recRefreshBusy=false;}
 }
 function scrollStoreResults(){const dest=recommendationMode&&(!$("catalogo")||$("catalogo").hidden)?$("mgRecommendationsDemo"):$("catalogo");dest?.scrollIntoView({block:"start",behavior:"smooth"});}
