@@ -264,11 +264,13 @@ function renderRecommendationsDemo(){
  if(!rows.length)root.append(el("div","mg-rec-empty","Nenhuma recomendação encontrada."));
  paintFavorites();
 }
+let recRefreshBusy=false,recLastSuccess=0;
 async function loadRecommendationsDemo(){
+ if(recRefreshBusy)return;recRefreshBusy=true;
  const root=$("mgRecGrid");
- try{const r=await fetch("https://srcxhfbkodxfgiejacwo.supabase.co/functions/v1/mg-recommendations-catalog-preview",{cache:"no-store"});const d=await r.json();if(!r.ok||!Array.isArray(d.items))throw Error("Dados indisponíveis");
+ try{const r=await fetch("https://srcxhfbkodxfgiejacwo.supabase.co/functions/v1/mg-recommendations-catalog-preview",{cache:"no-store",signal:AbortSignal.timeout(15000)});const d=await r.json();if(!r.ok||!Array.isArray(d.items))throw Error("Dados indisponíveis");
  recommendationRows=d.items.filter(x=>/^MLB[0-9]{5,20}$/.test(x.item_id)&&/^https:\/\/meli\.la\/[A-Za-z0-9_-]+$/.test(x.affiliate_url)&&typeof x.title==="string");
- recommendationState="ready";renderRecommendationsDemo();}catch{recommendationState="error";$("mgRecCount").textContent="Lista temporariamente indisponível";root.textContent="Use o botão Ver lista completa.";}
+ recLastSuccess=Date.now();recommendationState="ready";renderRecommendationsDemo();}catch{recommendationState="error";recommendationRows=[];root.textContent="Use o botão Ver lista completa."; $("mgRecCount").textContent="Lista temporariamente indisponível";}finally{recRefreshBusy=false;}
 }
 function scrollStoreResults(){const dest=recommendationMode&&(!$("catalogo")||$("catalogo").hidden)?$("mgRecommendationsDemo"):$("catalogo");dest?.scrollIntoView({block:"start",behavior:"smooth"});}
 if(recommendationMode){
@@ -282,6 +284,10 @@ if(recommendationMode){
  const b=document.querySelector(".hero-cta");if(b){b.removeAttribute("data-filter");b.textContent="Explorar produtos";b.onclick=()=>demo.scrollIntoView({block:"start",behavior:"smooth"});}
  $("mgRecSort").onchange=renderRecommendationsDemo;
  loadRecommendationsDemo();
+ // Refresh the first-party catalogue, not Mercado Livre's public page.
+ const refreshOwnCatalogue=()=>{if(!document.hidden&&!recRefreshBusy){loadRecommendationsDemo();catalog();}};
+ setInterval(refreshOwnCatalogue,15*60*1000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-recLastSuccess>=15*60*1000)refreshOwnCatalogue();});
  if(location.hash==="#mgRecommendationsDemo")requestAnimationFrame(()=>demo.scrollIntoView({block:"start"}));
 }
 catalog();
