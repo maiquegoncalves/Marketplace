@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MG Commerce — Assistente de afiliados",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Organiza links oficiais de afiliado e envia a fila para o painel MG Commerce.",
   "permissions": [
     "activeTab",
@@ -10,5 +10,20 @@
   "action": {
     "default_title": "MG Commerce | Afiliados",
     "default_popup": "popup.html"
-  }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mg-commerce.pages.dev/gestao/*"
+      ],
+      "js": [
+        "panel.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }
