@@ -204,7 +204,7 @@ $("mobileAffiliateImport").onclick=async()=>{
  const id=found||provided;if(!id){$("mgProductFallback").open=true;mobileMsg("O link não revelou o código do anúncio. Informe a URL original uma única vez.");return;}
  if(!found&&!confirm("Confirma que o link oficial corresponde ao anúncio "+id+"?")){mobileMsg("Cadastro cancelado.");return;}
  const {data:old,error:oe}=await db.from("mg_affiliate_items").select("item_id,affiliate_url,enabled,catalog_reference,title").eq("item_id",id).maybeSingle();if(oe)throw Error("Não foi possível conferir o cadastro.");if(old&&old.affiliate_url!==url)throw Error("Este anúncio já possui outro link cadastrado. Preserve o link existente ou revise-o na lista.");
- if(!old){const {error}=await db.from("mg_affiliate_items").insert({item_id:id,affiliate_url:url});if(error)throw Error("Não foi possível salvar o link.");}
+ if(!old){const {error}=await db.from("mg_affiliate_items").insert({item_id:id,affiliate_url:url});if(error)throw Error(error.code==="23505"?"Este link ou anúncio já está cadastrado. Atualize a lista.":"Não foi possível salvar o link.");}
  if(seq!==mobileReceiveSeq||rev!==adminSeq||!adminUser)return;const query=mgCatalogQueryFromProduct(raw||d.product_url||"")||old?.catalog_reference?.catalog_id||old?.title||affNames.get(id)||"";
  mobileClear();$("mgProductFallback").open=false;mobileMsg(old?"Produto já cadastrado. Nenhuma duplicidade criada.":"Link cadastrado com sucesso.");affiliateMsg(old?"Cadastro existente preservado.":"Novo produto cadastrado. Preço e estoque ainda não verificados.");
  await loadAffiliateRows();await loadRecommendationCandidates();if(rev!==adminSeq||!adminUser)return;
