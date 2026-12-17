@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+const code=await readFile(new URL("./core.js",import.meta.url),"utf8");
+const {itemId,officialLink,importUrl}=await import("data:text/javascript;base64,"+Buffer.from(code).toString("base64"));
+assert.equal(itemId("https://www.mercadolivre.com.br/teste/p/MLB47115842?pdp_filters=item_id%3AMLB4186419753"),"MLB4186419753");
+assert.equal(itemId("https://www.mercadolivre.com.br/teste/p/MLB47115842"),null);
+assert.equal(itemId("https://produto.mercadolivre.com.br/MLB-123456789-x"),"MLB123456789");
+assert.equal(itemId("https://www.mercadolivre.com.br/x?wid=MLB123456&item_id=MLB987654"),null);
+assert.equal(itemId("https://mercadolivre.com.br.evil.test/x?wid=MLB123456"),null);
+assert.equal(itemId("mlb-123456"),"MLB123456");
+assert.equal(officialLink("https://meli.la/Abc123"),"https://meli.la/Abc123");
+assert.equal(officialLink("https://meli.la/Abc123?x=1"),null);
+assert.equal(officialLink("https://meli.la.evil.test/Abc123"),null);
+assert.equal(new URLSearchParams(new URL(importUrl([{id:"MLB123456",url:"https://meli.la/Abc123"}])).hash.split("?")[1]).get("import"),"MLB123456 https://meli.la/Abc123");
+assert.throws(()=>importUrl([{id:"MLB123456",url:"https://meli.la/A"},{id:"MLB123456",url:"https://meli.la/B"}]));
+assert.throws(()=>importUrl([{id:"MLB123456",url:"https://meli.la/A"},{id:"MLB987654",url:"https://meli.la/A"}]));
+assert.throws(()=>importUrl([]));
+console.log("13 verificações passaram");
