@@ -295,7 +295,7 @@ function renderRecommendationsDemo(){
  root.replaceChildren();
  const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;};
  const highlightMode=order==="default"&&filter==="all"&&!q;
- const highlights=highlightMode?rows.slice(0,Math.min(8,rows.length)):[];
+ 
  const shelves=[];
  function shelf(key,name,products){
  if(!products.length)return;
@@ -311,14 +311,7 @@ function renderRecommendationsDemo(){
  track.addEventListener("scroll",update,{passive:true});nav.append(prev,next);heading.append(title,nav);section.append(heading,track);root.append(section);
  shelves.push({key,track,products,update});
  }
- if(highlightMode){
- shelf("featured","Destaques da seleção",highlights);
- const discounted=[...rows].filter(x=>recDiscount(x)>0).sort((a,b)=>recDiscount(b)-recDiscount(a));if(discounted.length>=2)shelf("discount","Maiores descontos",discounted);
- const rated=[...rows].filter(x=>x.rating!=null&&Number(x.rating)>=4&&Number(x.rating)<=5).sort((a,b)=>Number(b.rating)-Number(a.rating)||(Number(b.review_count)||0)-(Number(a.review_count)||0));if(rated.length>=2)shelf("rated","Melhores avaliações",rated);
- const sold=rows.filter(x=>recHighlightRank(x)>0||x.sold_label||Number(x.sold_quantity)>0);if(sold.length>=3)shelf("sold","Mais vendidos · informações do anúncio",sold);
- const covered=new Set(shelves.flatMap(t=>t.products.map(x=>x.item_id)));
- shelf("other","Outras recomendações",rows.filter(x=>!covered.has(x.item_id)));
- }
+ if(highlightMode)shelf("featured","Ofertas selecionadas",rows);
  const entries=highlightMode?shelves.flatMap(t=>t.products.map(x=>({x,target:t.track}))):rows.map(x=>({x,target:root}));
  for(const {x,target} of entries){
  const article=el("article","mg-rec-card"),media=el("div","mg-rec-media"),info=el("div","mg-rec-info");
