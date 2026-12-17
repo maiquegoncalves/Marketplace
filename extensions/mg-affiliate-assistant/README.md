@@ -18,3 +18,6 @@ A confirmação do operador não prova a titularidade ou o destino do link. Não
 
 ## Teste manual pendente
 Em sessão real: identificar anúncio, gerar link oficial, enviar uma fila com um item, conferir o resultado da importação automática no painel, verificar ausência de duplicidade e status comercial. Nenhuma compra ou clique artificial deve ser simulado. Se a sessão expirar, o login é feito diretamente no Mercado Livre.
+
+## Versão 1.2.0
+Ao identificar um anúncio na aba atual, a extensão preserva apenas o par explícito entre código MLB do anúncio e código do catálogo presente na URL, sem parâmetros de rastreamento. Depois da importação dos links, consulta a API de catálogo oficial já integrada ao painel MG Commerce, usando a sessão administrativa existente. Não lê cookies, não consulta páginas do Mercado Livre em segundo plano, não usa endpoints privados, não altera fichas existentes e não marca dados comerciais como verificados. Preço, estoque, frete e descontos continuam pendentes quando a API comercial está bloqueada. A permissão scripting é utilizada somente na página de gestão do próprio MG Commerce. Testar no navegador antes de ampliar o uso.

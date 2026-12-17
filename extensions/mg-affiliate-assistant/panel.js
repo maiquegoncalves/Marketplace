@@ -38,7 +38,7 @@
   while(Date.now()<stop&&authenticated()){
    if(!current.button.disabled){
     const result=$("affiliateNotice")?.textContent?.trim();
-    if(result){notice("MG Commerce: "+result);return;}
+    if(result&&current.field.value===""){notice("MG Commerce: "+result+" Consultando catálogo oficial…");const enrichment=await chrome.runtime.sendMessage({type:"MG_ENRICH_CATALOG"});notice("MG Commerce: "+result+(enrichment?.ok?" Fichas técnicas: "+enrichment.saved+" vinculada(s), "+enrichment.skipped+" preservada(s), "+enrichment.failed+" pendente(s).":" Ficha técnica ainda pendente."));return;}if(result){notice("MG Commerce: "+result);return;}
    }
    await sleep(400);
   }
