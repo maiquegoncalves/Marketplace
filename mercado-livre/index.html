@@ -525,4 +525,27 @@ if(window.top===window.self){
  };
  document.addEventListener("click",clicked);document.addEventListener("auxclick",clicked);
 }
+// Keep the actual HTTPS href available for copying, sharing and ordinary navigation.
+function mgAndroidIntent(url){
+ if(url.protocol!=="https:"||url.username||url.password||url.port||url.href.includes("#"))return null;
+ if(!["meli.la","mercadolivre.com.br","www.mercadolivre.com.br","produto.mercadolivre.com.br"].includes(url.hostname))return null;
+ return "intent://"+url.href.slice(8)+"#Intent;scheme=https;package=com.mercadolibre;S.browser_fallback_url="+encodeURIComponent(url.href)+";end";
+}
+document.addEventListener("click",e=>{
+ if(!e.isTrusted||e.defaultPrevented||e.button!==0||e.metaKey||e.shiftKey||e.ctrlKey||e.altKey)return;
+ const a=e.target.closest("a[href]");
+ if(!a||!a.matches("article.card a,article.mg-rec-card a,.mg-rec-all,.affiliate-link"))return;
+ const ua=navigator.userAgent;
+ if(!/Android|iPhone|iPad|iPod/i.test(ua))return;
+ const url=new URL(a.href);
+ if(!/^https:$/.test(url.protocol)||!/(^|\.)mercadolivre\.com\.br$|^meli\.la$/i.test(url.hostname))return;
+ const intent=/Android/i.test(ua)&&/Chrome\//.test(ua)&&!/(; wv\)|FBAN|FBAV|Instagram|SamsungBrowser|EdgA|OPR\/)/i.test(ua)?mgAndroidIntent(url):null;
+ if(intent){
+  e.preventDefault();
+  try{window.location.assign(intent);}catch{window.location.assign(url.href);}
+ }else{
+  const old=a.target;a.target="_self";
+  setTimeout(()=>{a.target=old;},0);
+ }
+});
 </script></body></html>
